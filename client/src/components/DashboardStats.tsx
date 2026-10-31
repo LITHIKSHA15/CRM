@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { DashboardSummary } from '../types';
 import {
   Users,
@@ -7,16 +7,11 @@ import {
   Clock,
   AlertCircle,
   TrendingUp,
-  History,
-  ChevronDown,
-  ChevronUp,
 } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
 
 interface DashboardStatsProps {
   summary: DashboardSummary | null;
   onFilterStatus?: (status: string) => void;
-  onSelectLead?: (leadId: string) => void;
 }
 
 const STATUS_COLORS: Record<string, { bg: string; text: string; bar: string }> = {
@@ -27,11 +22,10 @@ const STATUS_COLORS: Record<string, { bg: string; text: string; bar: string }> =
   Lost: { bg: 'bg-rose-50', text: 'text-rose-700', bar: 'bg-rose-500' },
 };
 
-export const DashboardStats: React.FC<DashboardStatsProps> = ({ summary, onFilterStatus, onSelectLead }) => {
-  const [showActivities, setShowActivities] = useState(true);
+export const DashboardStats: React.FC<DashboardStatsProps> = ({ summary, onFilterStatus }) => {
   if (!summary) return null;
 
-  const { metrics, statusDistribution, sourceDistribution, recentActivities = [] } = summary;
+  const { metrics, statusDistribution, sourceDistribution } = summary;
 
   return (
     <div className="space-y-4">
@@ -160,76 +154,11 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ summary, onFilte
                 </div>
                 <div className="text-[10px] text-slate-500 mt-0.5">
                   ${(item.value).toLocaleString()}
-                </div>
+                 </div>
               </button>
             );
           })}
         </div>
-      </div>
-
-      {/* Recent Workspace Activity Feed */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div
-          onClick={() => setShowActivities(!showActivities)}
-          className="flex items-center justify-between px-4 py-3 bg-slate-50/70 border-b border-slate-100 cursor-pointer hover:bg-slate-50 transition-colors"
-        >
-          <div className="flex items-center space-x-2">
-            <History className="w-4 h-4 text-brand-600" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-              Recent Workspace Activity Feed ({recentActivities.length})
-            </h3>
-          </div>
-          <button className="text-slate-400 hover:text-slate-600 p-1">
-            {showActivities ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </button>
-        </div>
-
-        {showActivities && (
-          <div className="p-4 divide-y divide-slate-100">
-            {recentActivities.length === 0 ? (
-              <p className="text-xs text-slate-400 italic text-center py-2">No recent activities recorded yet.</p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {recentActivities.map((act) => {
-                  let timeAgo = '';
-                  try {
-                    timeAgo = formatDistanceToNow(new Date(act.createdAt), { addSuffix: true });
-                  } catch (e) {}
-
-                  const leadInfo = act.leadId as any;
-
-                  return (
-                    <div
-                      key={act._id}
-                      onClick={() => onSelectLead && leadInfo?._id && onSelectLead(leadInfo._id)}
-                      className="p-2.5 rounded-lg border border-slate-100 bg-slate-50/50 hover:bg-slate-100/60 transition-colors cursor-pointer flex items-start space-x-2.5"
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-teal-50 text-brand-700 border border-teal-200/60 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
-                        {act.type === 'STATUS_CHANGE' ? '⚡' : act.type === 'CALL' ? '📞' : act.type === 'MEETING' ? '📅' : '📝'}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-bold text-slate-800 truncate">{act.title}</p>
-                          <span className="text-[10px] text-slate-400 shrink-0 ml-1">{timeAgo}</span>
-                        </div>
-                        {leadInfo?.name && (
-                          <p className="text-[11px] text-slate-500 truncate">
-                            Lead: <strong className="text-slate-700">{leadInfo.name}</strong> ({leadInfo.company})
-                          </p>
-                        )}
-                        {act.description && (
-                          <p className="text-[11px] text-slate-600 line-clamp-1 mt-0.5">
-                            {act.description}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );

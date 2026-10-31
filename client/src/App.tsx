@@ -7,6 +7,7 @@ import { LeadFilters } from './components/LeadFilters';
 import { LeadTable } from './components/LeadTable';
 import { LeadModal } from './components/LeadModal';
 import { LeadDetailDrawer } from './components/LeadDetailDrawer';
+import { RecentActivityFeed } from './components/RecentActivityFeed';
 import { Lead, DashboardSummary, User, LeadStatus } from './types';
 import { apiClient } from './api/client';
 import { Sparkles, Building, RefreshCw } from 'lucide-react';
@@ -203,8 +204,37 @@ export const App: React.FC = () => {
         <DashboardStats
           summary={summary}
           onFilterStatus={(st) => setStatus(st)}
+        />
+
+        {/* Separation Divider */}
+        <div className="relative py-2">
+          <div className="absolute inset-0 flex items-center" aria-hidden="true">
+            <div className="w-full border-t border-slate-200" />
+          </div>
+          <div className="relative flex justify-center">
+            <span className="bg-slate-50 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Workspace Activity Stream
+            </span>
+          </div>
+        </div>
+
+        {/* Standalone Activity & Audit History Section */}
+        <RecentActivityFeed
+          activities={summary?.recentActivities || []}
           onSelectLead={(leadId) => setSelectedLeadId(leadId)}
         />
+
+        {/* Separation Divider */}
+        <div className="relative py-2">
+          <div className="absolute inset-0 flex items-center" aria-hidden="true">
+            <div className="w-full border-t border-slate-200" />
+          </div>
+          <div className="relative flex justify-center">
+            <span className="bg-slate-50 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Sales Leads Directory
+            </span>
+          </div>
+        </div>
 
         {/* Search & Filter Controls */}
         <LeadFilters
