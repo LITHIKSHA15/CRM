@@ -95,10 +95,20 @@ export const LeadTable: React.FC<LeadTableProps> = ({
 
               // Follow-up status check
               let followUpElement = <span className="text-slate-400">Not scheduled</span>;
-              if (lead.nextFollowUp) {
+              if (['Won', 'Lost'].includes(lead.status)) {
+                followUpElement = (
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                    lead.status === 'Won'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-slate-100 text-slate-500 border-slate-200'
+                  }`}>
+                    {lead.status === 'Won' ? '✓ Closed (Won)' : '✕ Closed (Lost)'}
+                  </span>
+                );
+              } else if (lead.nextFollowUp) {
                 const fDate = new Date(lead.nextFollowUp);
-                const isOverdue = isPast(fDate) && !isToday(fDate) && !['Won', 'Lost'].includes(lead.status);
-                const isDueToday = isToday(fDate) && !['Won', 'Lost'].includes(lead.status);
+                const isOverdue = isPast(fDate) && !isToday(fDate);
+                const isDueToday = isToday(fDate);
 
                 if (isOverdue) {
                   followUpElement = (

@@ -260,7 +260,17 @@ export const LeadDetailDrawer: React.FC<LeadDetailDrawerProps> = ({
                   <div className="p-2.5 rounded-lg border border-slate-100 bg-slate-50/50 sm:col-span-3">
                     <span className="text-[10px] text-slate-400 font-semibold uppercase">Next Follow-Up</span>
                     <p className="font-semibold text-slate-800 mt-0.5">
-                      {lead.nextFollowUp ? format(new Date(lead.nextFollowUp), 'EEEE, MMMM d, yyyy') : 'No follow-up scheduled'}
+                      {['Won', 'Lost'].includes(lead.status) ? (
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold ${
+                          lead.status === 'Won' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+                        }`}>
+                          Closed ({lead.status}) — No active follow-up required
+                        </span>
+                      ) : lead.nextFollowUp ? (
+                        format(new Date(lead.nextFollowUp), 'EEEE, MMMM d, yyyy')
+                      ) : (
+                        'No follow-up scheduled'
+                      )}
                     </p>
                   </div>
                 </div>
@@ -319,16 +329,22 @@ export const LeadDetailDrawer: React.FC<LeadDetailDrawerProps> = ({
 
                   {/* Schedule Next Follow-Up */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-                    <div className="flex items-center space-x-2">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      <span className="text-[11px] text-slate-600 font-medium">Update Follow-Up:</span>
-                      <input
-                        type="date"
-                        value={activityFollowUp}
-                        onChange={(e) => setActivityFollowUp(e.target.value)}
-                        className="px-2 py-1 text-xs bg-white border border-slate-300 rounded-md focus:outline-none"
-                      />
-                    </div>
+                    {['Won', 'Lost'].includes(lead.status) ? (
+                      <span className="text-[11px] text-slate-400 italic">
+                        Follow-up scheduling is disabled for closed deals ({lead.status}).
+                      </span>
+                    ) : (
+                      <div className="flex items-center space-x-2">
+                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="text-[11px] text-slate-600 font-medium">Update Follow-Up:</span>
+                        <input
+                          type="date"
+                          value={activityFollowUp}
+                          onChange={(e) => setActivityFollowUp(e.target.value)}
+                          className="px-2 py-1 text-xs bg-white border border-slate-300 rounded-md focus:outline-none"
+                        />
+                      </div>
+                    )}
 
                     <button
                       type="submit"

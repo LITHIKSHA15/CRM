@@ -239,7 +239,13 @@ export const LeadModal: React.FC<LeadModalProps> = ({
               <label className="block text-xs font-bold text-slate-700 mb-1">Status</label>
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value as LeadStatus)}
+                onChange={(e) => {
+                  const newStatus = e.target.value as LeadStatus;
+                  setStatus(newStatus);
+                  if (['Won', 'Lost'].includes(newStatus)) {
+                    setNextFollowUp('');
+                  }
+                }}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 bg-white"
               >
                 <option value="New">New</option>
@@ -295,11 +301,20 @@ export const LeadModal: React.FC<LeadModalProps> = ({
               </label>
               <input
                 type="date"
-                value={nextFollowUp}
+                value={['Won', 'Lost'].includes(status) ? '' : nextFollowUp}
                 onChange={(e) => setNextFollowUp(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 bg-white"
-              >
-              </input>
+                disabled={['Won', 'Lost'].includes(status)}
+                className={`w-full px-3 py-2 border rounded-lg text-xs focus:outline-none ${
+                  ['Won', 'Lost'].includes(status)
+                    ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                    : 'border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 bg-white'
+                }`}
+              />
+              {['Won', 'Lost'].includes(status) && (
+                <p className="text-[10px] text-amber-600 font-medium mt-1">
+                  Follow-up disabled (Deal is {status}).
+                </p>
+              )}
             </div>
           </div>
 

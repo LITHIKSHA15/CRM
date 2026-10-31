@@ -217,6 +217,9 @@ export const updateLead = async (req: AuthenticatedRequest, res: Response): Prom
       metadata: { oldStatus: lead.status, newStatus: updates.status },
     });
     lead.status = updates.status as LeadStatus;
+    if (['Won', 'Lost'].includes(lead.status)) {
+      lead.nextFollowUp = undefined;
+    }
   }
 
   // 2. Audit Assignment Change
@@ -296,6 +299,10 @@ export const updateLeadStatus = async (req: AuthenticatedRequest, res: Response)
 
   const oldStatus = lead.status;
   lead.status = status;
+  // Automatically clear follow-up for closed deals
+  if (['Won', 'Lost'].includes(status)) {
+    lead.nextFollowUp = undefined;
+  }
   lead.lastActivityAt = new Date();
   await lead.save();
 

@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "seed": "tsx src/scripts/seed.ts",
+    "inspect": "tsx src/scripts/inspect.ts",
     "test": "jest --runInBand --detectOpenHandles"
   },
   "dependencies": {

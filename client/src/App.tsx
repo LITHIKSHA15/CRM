@@ -203,6 +203,7 @@ export const App: React.FC = () => {
         <DashboardStats
           summary={summary}
           onFilterStatus={(st) => setStatus(st)}
+          onSelectLead={(leadId) => setSelectedLeadId(leadId)}
         />
 
         {/* Search & Filter Controls */}
