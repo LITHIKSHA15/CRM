@@ -133,41 +133,4 @@ Tenant isolation is strictly enforced at the backend and data-access layer:
 See TENANT_ISOLATION.md for in-depth architecture details.
 
 
-Candidate Walkthrough Questions and Answers
--------------------------------------------
 
-1. Why did you structure the lead and activity data this way?
-In a sales CRM, lead data changes state constantly (status progressions, reassignments, notes). Normalizing activities into a separate Activity collection referencing leadId and tenantId ensures:
-- An immutable chronological audit trail without bloat or document size limits in MongoDB.
-- Fast timeline pagination and filtering by activity type.
-- High write throughput when logging follow-ups while keeping the Lead document compact for table listings and fast indexing.
-
-2. Where and how is tenant isolation enforced?
-Tenant isolation is enforced at the backend middleware and data-access layers, never on the frontend:
-- The authenticated JWT embeds the verified tenantId.
-- Middleware injects req.tenantId into every request.
-- All database queries mandate { tenantId: req.tenantId }. Cross-tenant ID lookups return 404 Not Found.
-- Cross-entity operations (such as assigning a user to a lead) explicitly query User.findOne({ _id: userId, tenantId: req.tenantId }) to prevent cross-tenant ownership spoofing.
-- Database compound indexes { tenantId: 1, status: 1 } enforce tenant partition boundaries at the storage engine level.
-
-3. How are authentication and authorization handled?
-Authentication uses stateless JSON Web Tokens (JWT) signed with HMAC-SHA256 and bcrypt-hashed passwords. Authorization is role-based (ADMIN vs SALES_REP) and tenant-scoped. Both user and tenant states are verified on every API request.
-
-4. What would you change if the system grew to millions of leads?
-- Database Partitioning / Sharding: Shard MongoDB using tenantId as the shard key, ensuring queries for a single tenant hit a single shard.
-- Pagination and Indexing: Switch from skip/limit pagination to cursor-based keyset pagination using compound indexes { tenantId: 1, updatedAt: -1, _id: -1 }.
-- Caching: Add Redis caching for tenant metadata, user lookups, and dashboard aggregations with cache invalidation on write events.
-- Read/Write Splitting and Search: Offload text search and analytics to an Elasticsearch or OpenSearch cluster synced via MongoDB Change Streams.
-
-5. Which part of the solution would you improve with another day of development?
-- Add bulk lead operations (bulk reassign, bulk status updates, CSV import and export).
-- Implement Webhooks or Server-Sent Events (SSE) for real-time collaboration when another rep updates a lead.
-- Add customizable custom fields per tenant using a dynamic schema or key-value attributes.
-- Add automated email notification triggers when a follow-up becomes overdue.
-
-6. Which tools, libraries or AI assistants did you use, and how did you validate the generated work?
-I used Node.js/TypeScript with Express, Mongoose, Zod for validation, Jest and Supertest for automated integration testing, React with Vite and Tailwind CSS, and AI coding assistants for initial boilerplate scaffolding.
-I validated the work through:
-- Automated integration tests asserting tenant isolation, access rejection, and relational scoping.
-- Full end-to-end browser testing of lead creation, activity posting, and cross-workspace isolation.
-- Verification of TypeScript build compilation with strict type checking.
