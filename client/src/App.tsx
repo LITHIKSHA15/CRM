@@ -206,25 +206,7 @@ export const App: React.FC = () => {
           onFilterStatus={(st) => setStatus(st)}
         />
 
-        {/* Separation Divider */}
-        <div className="relative py-2">
-          <div className="absolute inset-0 flex items-center" aria-hidden="true">
-            <div className="w-full border-t border-slate-200" />
-          </div>
-          <div className="relative flex justify-center">
-            <span className="bg-slate-50 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Workspace Activity Stream
-            </span>
-          </div>
-        </div>
-
-        {/* Standalone Activity & Audit History Section */}
-        <RecentActivityFeed
-          activities={summary?.recentActivities || []}
-          onSelectLead={(leadId) => setSelectedLeadId(leadId)}
-        />
-
-        {/* Separation Divider */}
+        {/* Separation Divider: Sales Leads Directory */}
         <div className="relative py-2">
           <div className="absolute inset-0 flex items-center" aria-hidden="true">
             <div className="w-full border-t border-slate-200" />
@@ -261,6 +243,24 @@ export const App: React.FC = () => {
           }}
           onDeleteLead={handleDeleteLead}
           onQuickStatusChange={handleQuickStatusChange}
+        />
+
+        {/* Separation Divider: Workspace Activity Stream */}
+        <div className="relative py-2">
+          <div className="absolute inset-0 flex items-center" aria-hidden="true">
+            <div className="w-full border-t border-slate-200" />
+          </div>
+          <div className="relative flex justify-center">
+            <span className="bg-slate-50 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Workspace Activity Stream
+            </span>
+          </div>
+        </div>
+
+        {/* Standalone Activity & Audit History Section */}
+        <RecentActivityFeed
+          activities={summary?.recentActivities || []}
+          onSelectLead={(leadId) => setSelectedLeadId(leadId)}
         />
       </main>
 
